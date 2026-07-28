@@ -110,7 +110,7 @@ def create_gpu_periodic_mosaics(output_root):
 
     mosaic_root = os.path.join(
         output_root,
-        "MOSAIC"
+        "TEMP_MOSAIC"
     )
 
     os.makedirs(

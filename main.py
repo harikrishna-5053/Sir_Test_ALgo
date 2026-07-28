@@ -5,10 +5,17 @@ from datetime import datetime
 from precheck_intersection import check_zip_intersection
 from zip_manager import extract_zip_if_valid
 from tile_band_discovery import discover_tiles 
-from ndvi_gen import generate_ndvi #####----CUDA PROCESSING
-#from ndvi_processing import generate_ndvi  ######## CPU PROCESSING
-#from gpu_mosaic_engine import create_10day_mosaic
-#from periodic_mosaic import create_periodic_mosaics
+
+#from ndvi_gen import generate_ndvi #####----CUDA PROCESSING
+from ndvi_processing import generate_ndvi  ######## CPU PROCESSING
+
+#from gpu_periodic_mosaic import create_gpu_periodic_mosaics
+
+#from mosaic_gpu.gpu_periodic_mosaic import create_periodic_gpu_mosaics
+#from mosaic_gpu.final_india_mosaic import create_india_mosaic
+
+from mosaic_cpu.cpu_periodic_mosaic import create_cpu_periodic_mosaics
+
 from output_manager import (
     get_safe_output_root,
     get_tile_output_paths
@@ -18,19 +25,11 @@ from utils import (
     is_l2a_product,
     has_required_bands
 )
-from output_writer import (
-    save_ndvi_tiff,
-    save_ndvi_png
-)
-from gpu_periodic_mosaic import create_gpu_periodic_mosaics
+from output_writer import save_ndvi_tiff
 
 
 import time
-
 start = time.perf_counter()
-
-#from mosaic import create_ndvi_mosaic
-
 # ==========================================================
 # CONFIGURATION
 # ==========================================================
@@ -39,10 +38,10 @@ ZIP_DIR = "/home/student/Desktop/NRSC/Batch_SENTINEL/All_Zips"
 #"/ots/APA/ESA/SEN2C/MSI/2026/MAY"
 
 OUTPUT_ROOT = "/home/student/Desktop/NRSC/Batch_SENTINEL/All_Zips"
-#"home/gpdd/Sentinel2_NDVI/Output/"
+#"home/gpdd/Sentinel2_NDVI/Ousstput/"
 OUTPUT_ROOT_FINAL = os.path.join(OUTPUT_ROOT, "OUTPUT")
 
-INDIA_SHP = "/home/student/Desktop/NRSC/IndiaShapeFile/STATE_BDY_UPD.shp"
+INDIA_SHP = "/home/student/Desktop/NRSC/IndiaShapeFile/STATE_BDY_FIXED.shp"
 #"home/gpdd/Sentinel2_NDVI/"
 
 LOG_DIR = os.path.join(OUTPUT_ROOT, "logs")
@@ -55,6 +54,7 @@ PROCESSED_LIST = os.path.join(LOG_DIR, "processed_files.txt")
 
 logger = setup_logger(LOG_DIR)
 logger.info("PIPELINE STARTED")
+
 
 # ==========================================================
 # LOAD PROCESSED ZIP LIST
@@ -335,23 +335,33 @@ for zip_path in zip_files:
             shutil.rmtree(extract_dir)
 
 # ==========================================================
-# CREATE INDIA NDVI MOSAIC
+# CREATE CPU PERIODIC NDVI MOSAICS
 # ==========================================================
 
-print("\nGenerating GPU Periodic NDVI Mosaics...")
+print("\nGenerating CPU Periodic NDVI Mosaics...")
 
 try:
 
-    create_gpu_periodic_mosaics(
+    create_cpu_periodic_mosaics(
         OUTPUT_ROOT_FINAL
+    )
+
+    print(
+        "\nCPU Periodic Mosaics Created Successfully"
     )
 
 except Exception as e:
 
-    print("GPU Mosaic Failed")
+    print(
+        "CPU Periodic Mosaic Failed"
+    )
+
     print(e)
-    logger.exception("GPU Periodic Mosaic Failed")
-# Existing main.py code
+
+    logger.exception(
+        "CPU Periodic Mosaic Failed"
+    )
+
 
 end = time.perf_counter()
 
@@ -360,67 +370,42 @@ print("TOTAL EXECUTION TIME")
 print(f"{end-start:.2f} seconds")
 print("===================================")
 
-"""# ==========================================================
-# GPU PERIODIC MOSAICS
+'''
 # ==========================================================
+# CREATE GPU UTM ZONE PERIODIC MOSAICS
+# ==========================================================
+
 
 print("\nGenerating GPU Periodic NDVI Mosaics...")
 
+
 try:
 
-    create_gpu_periodic_mosaics(
+
+    create_periodic_gpu_mosaics(
+
         OUTPUT_ROOT_FINAL
+
     )
 
-    print("\nGPU Periodic Mosaics Created Successfully")
+
+    print(
+        "\nGPU Zone Mosaics Completed"
+    )
+
 
 except Exception as e:
 
-    print("\nGPU Periodic Mosaic Failed")
+
+    print(
+        "GPU Mosaic Failed"
+    )
+
+
     print(e)
-    logger.exception("GPU Periodic Mosaic Failed")
 
 
-print("\nALL PROCESSING COMPLETED SUCCESSFULLY")
-
-# ==========================================================
-# CREATE INDIA NDVI MOSAIC (CALLED VIA MODULE SEPARATELY)
-# ==========================================================
-
-print("\nCalling independent Mosaic Module...")
-logger.info("Initializing imported MosaicMaxFloat Engine.")
-
-try:
-    # Gather outputs dynamically from the generation loops
-    generated_tifs = []
-    for root_dir, _, files in os.walk(OUTPUT_ROOT_FINAL):
-        for file in files:
-            # Prevents recycling old mosaics back into the source stack 
-            if file.endswith(".tif") and "mosaic" not in file.lower():
-                generated_tifs.append(os.path.join(root_dir, file))
-    
-    generated_tifs = sorted(generated_tifs)
-
-    if len(generated_tifs) > 0:
-        print(f"Found {len(generated_tifs)} tile files to combine.")
-        comp_max_output = os.path.join(OUTPUT_ROOT_FINAL, "ndvi_final_max_mosaic.tif")
-        
-        # Calling our clean, independent component module
-        mosaic_job = MosaicMaxFloat()
-        mosaic_job.init_mosaic(generated_tifs, comp_max_output)
-        
-        print("Processing Max Value Mosaic Engine component...")
-        success = mosaic_job.mosaic_max()
-        
-        if success:
-            print(f"Mosaic Engine finished. Output saved to: {comp_max_output}")
-            logger.info(f"Mosaic process completed successfully: {comp_max_output}")
-        else:
-            logger.error("Mosaic Engine module reported a processing error.")
-    else:
-        print("No processed files found. Skipping module call.")
-        logger.warning("Mosaic engine skipped: Source array empty.")
-
-except Exception as e:
-    print(f"\nMosaic execution workflow failed: {e}")
-    logger.exception("Mosaic process failed")"""
+    logger.exception(
+        "GPU Mosaic Failed"
+    )
+'''

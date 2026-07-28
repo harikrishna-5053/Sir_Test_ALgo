@@ -29,7 +29,6 @@ def find_safe_products(base_input_root, logger=None):
                 continue
 
             safe_products.append(safe_path)
-
     # ======================================================
     # REPORT (MINIMAL)
     # ======================================================

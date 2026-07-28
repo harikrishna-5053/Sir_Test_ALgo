@@ -6,7 +6,7 @@ from precheck_intersection import check_zip_intersection
 # ==========================================================
 
 ZIP_DIR = "/home/student/Desktop/NRSC/Batch_SENTINEL/All_Zips"
-INDIA_SHP = "/home/student/Desktop/NRSC/IndiaShapeFile/STATE_BDY_UPD.shp"
+INDIA_SHP = "/home/student/Desktop/NRSC/IndiaShapeFile/STATE_BDY_FIXED.shp"
 
 LOG_DIR = os.path.join(ZIP_DIR, "logs")
 os.makedirs(LOG_DIR, exist_ok=True)

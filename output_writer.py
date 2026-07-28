@@ -8,6 +8,7 @@ matplotlib.use("Agg")   # FIX QT ERROR
 import matplotlib.pyplot as plt
 
 
+
 # ==========================================================
 # SAVE NDVI AS GEOTIFF
 # ==========================================================

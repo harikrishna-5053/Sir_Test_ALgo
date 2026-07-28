@@ -18,6 +18,7 @@ def discover_tiles(safe_path, logger=None):
 
             if not file.lower().endswith(".jp2"):
                 continue
+                
 
             filename = file.upper()
             full_path = os.path.join(root, file)

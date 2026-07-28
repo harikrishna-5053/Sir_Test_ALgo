@@ -39,3 +39,4 @@ def setup_logger(log_directory, log_name="ndvi_pipeline.log"):
     logger.addHandler(file_handler)
 
     return logger
+    

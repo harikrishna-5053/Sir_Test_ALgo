@@ -121,6 +121,7 @@ def _build_polygon(meta):
     urx = ulx + (ncols * xdim)
     lly = uly + (nrows * ydim)
 
+
     corners = [
         (ulx, uly),
         (urx, uly),

@@ -19,6 +19,7 @@ def generate_ndvi(red_path, nir_path, scl_resampled, logger=None):
         # OPEN RED & NIR
         # ==================================================
 
+
         red_ds = gdal.Open(red_path)
         nir_ds = gdal.Open(nir_path)
 

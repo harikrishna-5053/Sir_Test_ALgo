@@ -71,3 +71,4 @@ def get_tile_output_paths(safe_output_dir, acquisition_id, tile_id):
     )
 
     return tif_path, png_path
+    
